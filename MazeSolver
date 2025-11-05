@@ -1,0 +1,70 @@
+public class MazeSolver {
+
+    // Function to print the solution path
+    public static void printSolution(int[][] sol) {
+        for (int i = 0; i < sol.length; i++) {
+            for (int j = 0; j < sol[i].length; j++) {
+                System.out.print(sol[i][j] + " ");
+            }
+            System.out.println();
+        }
+        System.out.println();
+    }
+
+    // Function to check if move is safe
+    public static boolean isSafe(int[][] maze, int x, int y) {
+        return (x >= 0 && x < maze.length && y >= 0 && y < maze.length && maze[x][y] == 1);
+    }
+
+    // Recursive backtracking function
+    public static boolean solveMaze(int[][] maze, int x, int y, int[][] sol) {
+        int n = maze.length;
+
+        // Base case: if destination is reached
+        if (x == n - 1 && y == n - 1 && maze[x][y] == 1) {
+            sol[x][y] = 1;
+            printSolution(sol); // print one valid path
+            sol[x][y] = 0; // remove to find other paths (optional)
+            return true;
+        }
+
+        if (isSafe(maze, x, y)) {
+            sol[x][y] = 1; // mark current cell as part of solution
+
+            // Move down
+            if (solveMaze(maze, x + 1, y, sol)) return true;
+
+            // Move right
+            if (solveMaze(maze, x, y + 1, sol)) return true;
+
+            // Move up
+            if (solveMaze(maze, x - 1, y, sol)) return true;
+
+            // Move left
+            if (solveMaze(maze, x, y - 1, sol)) return true;
+
+            // Backtrack: unmark cell
+            sol[x][y] = 0;
+            return false;
+        }
+
+        return false;
+    }
+
+    public static void main(String[] args) {
+        int[][] maze = {
+            {1, 0, 0, 0},
+            {1, 1, 0, 1},
+            {0, 1, 0, 0},
+            {1, 1, 1, 1}
+        };
+
+        int n = maze.length;
+        int[][] sol = new int[n][n];
+
+        System.out.println("Maze Path (1 = Path Taken):");
+        if (!solveMaze(maze, 0, 0, sol)) {
+            System.out.println("No path found!");
+        }
+    }
+}
